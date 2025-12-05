@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>All-in-One Calculator</title>
+<style>
+    :root{
+        --bg:#f5f5f7;
+        --card:#ffffff;
+        --border:#dcdcdc;
+        --btn:#333;
+        --btn-hover:#444;
+        --text:#111;
+        --green:#34c759;
+        --red:#ff3b30;
+        --blue:#007bff;
+    }
+    body{
+        font-family: Arial, sans-serif;
+        background: var(--bg);
+        margin:0;
+        padding:20px;
+        display:flex;
+        justify-content:center;
+    }
+    .container{
+        width:650px;
+        background:var(--card);
+        padding:25px;
+        border-radius:12px;
+        box-shadow:0 0 20px rgba(0,0,0,0.1);
+    }
+    h2, h3{
+        margin-top:0;
+        color:var(--text);
+    }
+    section{
+        margin-bottom:35px;
+        padding:20px;
+        border:1px solid var(--border);
+        border-radius:10px;
+    }
+    input, select{
+        width:100%;
+        padding:10px;
+        margin:8px 0 15px 0;
+        border:1px solid var(--border);
+        border-radius:8px;
+        font-size:15px;
+    }
+    button{
+        padding:10px;
+        width:100%;
+        background:var(--btn);
+        color:white;
+        border:none;
+        border-radius:8px;
+        cursor:pointer;
+        font-size:15px;
+        margin-top:5px;
+    }
+    button:hover{
+        background:var(--btn-hover);
+    }
+    .calc-grid{
+        display:grid;
+        grid-template-columns:repeat(4, 1fr);
+        gap:10px;
+        margin-top:10px;
+    }
+    .calc-grid button{
+        padding:18px;
+        font-size:16px;
+        border-radius:10px;
+    }
+
+    /* ======================
+       GAME MATH STYLING
+    ======================= */
+
+    #gameBox{
+        padding:15px;
+        border-radius:10px;
+        border:1px solid var(--border);
+        margin-top:15px;
+        background:#fafafa;
+    }
+    #gameQuestion{
+        font-size:20px;
+        font-weight:bold;
+        margin-bottom:15px;
+    }
+    #timer{
+        height:12px;
+        width:100%;
+        background:#ddd;
+        border-radius:10px;
+        overflow:hidden;
+        margin-bottom:15px;
+    }
+    #timerBar{
+        height:12px;
+        width:100%;
+        background:var(--blue);
+        transition:0.2s linear;
+    }
+    #feedback{
+        font-weight:bold;
+        margin-top:10px;
+        transition:0.3s;
+    }
+</style>
+</head>
+
+<body>
+<div class="container">
+
+<h2>All-in-One Calculator + Math Game</h2>
+
+<!-- ===================================
+     1. KALKULATOR BIASA
+=================================== -->
+<section>
+<h3>Kalkulator Biasa</h3>
+<input type="text" id="calcDisplay" readonly placeholder="0">
+
+<div class="calc-grid">
+    <button onclick="addCalc('7')">7</button>
+    <button onclick="addCalc('8')">8</button>
+    <button onclick="addCalc('9')">9</button>
+    <button onclick="addCalc('/')">÷</button>
+
+    <button onclick="addCalc('4')">4</button>
+    <button onclick="addCalc('5')">5</button>
+    <button onclick="addCalc('6')">6</button>
+    <button onclick="addCalc('*')">×</button>
+
+    <button onclick="addCalc('1')">1</button>
+    <button onclick="addCalc('2')">2</button>
+    <button onclick="addCalc('3')">3</button>
+    <button onclick="addCalc('-')">−</button>
+
+    <button onclick="addCalc('0')">0</button>
+    <button onclick="addCalc('.')">.</button>
+    <button onclick="calculate()">=</button>
+    <button onclick="addCalc('+')">+</button>
+
+    <button style="grid-column:span 4;" onclick="clearCalc()">CLEAR</button>
+</div>
+</section>
+
+<!-- ===================================
+     2. SUHU
+=================================== -->
+<section>
+<h3>Kalkulator Suhu</h3>
+
+<select id="suhuFrom">
+    <option value="C">Celcius</option>
+    <option value="F">Fahrenheit</option>
+    <option value="K">Kelvin</option>
+</select>
+
+<input type="number" id="suhuValue" placeholder="Masukkan nilai suhu...">
+
+<select id="suhuTo">
+    <option value="C">Celcius</option>
+    <option value="F">Fahrenheit</option>
+    <option value="K">Kelvin</option>
+</select>
+
+<button onclick="convertTemp()">Konversi</button>
+
+<h4>Hasil: <span id="hasilSuhu" style="color:green;"></span></h4>
+</section>
+
+<!-- ===================================
+     3. LUAS BANGUN DATAR
+=================================== -->
+<section>
+<h3>Luas Bangun Datar</h3>
+
+<select id="bangunDatar" onchange="showDatarInput()">
+    <option value="">-- Pilih Bangun --</option>
+    <option value="persegi">Persegi</option>
+    <option value="persegipanjang">Persegi Panjang</option>
+    <option value="segitiga">Segitiga</option>
+    <option value="lingkaran">Lingkaran</option>
+</select>
+
+<div id="datarInputs"></div>
+
+<button onclick="hitungDatar()">Hitung Luas</button>
+
+<h4>Hasil: <span id="hasilDatar" style="color:green;"></span></h4>
+</section>
+
+<!-- ===================================
+     4. BANGUN RUANG
+=================================== -->
+<section>
+<h3>Volume Bangun Ruang</h3>
+
+<select id="bangunRuang" onchange="showRuangInput()">
+    <option value="">-- Pilih Bangun --</option>
+    <option value="kubus">Kubus</option>
+    <option value="balok">Balok</option>
+    <option value="tabung">Tabung</option>
+    <option value="bola">Bola</option>
+</select>
+
+<div id="ruangInputs"></div>
+
+<button onclick="hitungRuang()">Hitung Volume</button>
+
+<h4>Hasil: <span id="hasilRuang" style="color:green;"></span></h4>
+</section>
+
+<!-- ===================================
+     5. GAME MATH CHALLENGE
+=================================== -->
+<section>
+<h3>🎮 Math Challenge Game (Menantang + Butuh Kalkulator!)</h3>
+
+<button onclick="startGame()">Mulai Game</button>
+
+<div id="gameBox" style="display:none;">
+    <div id="timer"><div id="timerBar"></div></div>
+
+    <div id="gameQuestion">Soal tampil di sini...</div>
+
+    <input id="gameAnswer" type="text" placeholder="Jawab di sini...">
+    <button onclick="submitAnswer()">Jawab</button>
+
+    <div id="feedback"></div>
+
+    <h4>Skor: <span id="score">0</span></h4>
+    <h4>Level: <span id="level">1</span></h4>
+</div>
+
+</section>
+
+</div>
+
+<script>
+/* ===============================
+   KALKULATOR BIASA
+================================*/
+function addCalc(val){ calcDisplay.value += val; }
+function clearCalc(){ calcDisplay.value = ""; }
+function calculate(){
+    try{ calcDisplay.value = eval(calcDisplay.value); }
+    catch{ alert("Input tidak valid!"); }
+}
+
+/* ===============================
+   SUHU
+================================*/
+function convertTemp(){
+    let from = suhuFrom.value;
+    let to = suhuTo.value;
+    let val = parseFloat(suhuValue.value);
+    if(isNaN(val)) return hasilSuhu.innerText = "Input tidak valid";
+
+    let c;
+    if(from==="C") c=val;
+    if(from==="F") c=(val-32)*5/9;
+    if(from==="K") c=val-273.15;
+
+    let r = c;
+    if(to==="F") r=(c*9/5)+32;
+    if(to==="K") r=c+273.15;
+
+    hasilSuhu.innerText = r.toFixed(2);
+}
+
+/* ===============================
+   BANGUN DATAR
+================================*/
+function showDatarInput(){
+    let bd = bangunDatar.value;
+    let html="";
+    if(bd==="persegi") html=`Sisi: <input id="sisi">`;
+    if(bd==="persegipanjang") html=`Panjang: <input id="panjang">Lebar: <input id="lebar">`;
+    if(bd==="segitiga") html=`Alas: <input id="alas">Tinggi:<input id="tinggi">`;
+    if(bd==="lingkaran") html=`Jari-jari:<input id="r">`;
+    datarInputs.innerHTML=html;
+}
+function hitungDatar(){
+    let bd = bangunDatar.value;
+    let h=0;
+    if(bd==="persegi") h = sisi.value**2;
+    if(bd==="persegipanjang") h = panjang.value*lebar.value;
+    if(bd==="segitiga") h = 0.5*alas.value*tinggi.value;
+    if(bd==="lingkaran") h = 3.14 * r.value**2;
+    hasilDatar.innerText=h;
+}
+
+/* ===============================
+   BANGUN RUANG
+================================*/
+function showRuangInput(){
+    let br=bangunRuang.value;
+    let html="";
+    if(br==="kubus") html=`Sisi:<input id="sKubus">`;
+    if(br==="balok") html=`Panjang:<input id="pBalok">Lebar:<input id="lBalok">Tinggi:<input id="tBalok">`;
+    if(br==="tabung") html=`Jari-jari:<input id="rTab">Tinggi:<input id="tTab">`;
+    if(br==="bola") html=`Jari-jari:<input id="rBola">`;
+    ruangInputs.innerHTML=html;
+}
+function hitungRuang(){
+    let br=bangunRuang.value;
+    let h=0;
+    if(br==="kubus") h=sKubus.value**3;
+    if(br==="balok") h=pBalok.value*lBalok.value*tBalok.value;
+    if(br==="tabung") h=3.14*rTab.value**2*tTab.value;
+    if(br==="bola") h=(4/3)*3.14*(rBola.value**3);
+    hasilRuang.innerText=h;
+}
+
+/* ===============================
+   GAME MATH CHALLENGE
+================================*/
+
+let timer, timeLeft;
+let score=0;
+let level=1;
+let correctAnswer=0;
+
+function startGame(){
+    document.getElementById("gameBox").style.display="block";
+    score=0; level=1;
+    document.getElementById("score").innerText=score;
+    document.getElementById("level").innerText=level;
+    newQuestion();
+}
+
+function newQuestion(){
+    timeLeft = 20;
+    startTimer();
+
+    let types = [
+        "trigonometri",
+        "volume",
+        "persen",
+        "akar",
+        "log",
+        "campuran",
+        "pecahan"
+    ];
+
+    let type = types[Math.floor(Math.random()*types.length)];
+    let q="";
+
+    if(type==="trigonometri"){
+        let a=[30,45,60,120][Math.floor(Math.random()*4)];
+        q=`Hitung sin(${a}°) dalam pecahan`;
+        if(a===30) correctAnswer="1/2";
+        if(a===45) correctAnswer="√2/2";
+        if(a===60) correctAnswer="√3/2";
+        if(a===120) correctAnswer="√3/2";
+    }
+
+    if(type==="volume"){
+        let r=Math.floor(Math.random()*5)+3;
+        q=`Volume bola r=${r} (pakai π=3.14)`;
+        correctAnswer = ((4/3)*3.14*r*r*r).toFixed(2);
+    }
+
+    if(type==="persen"){
+        let a=Math.floor(Math.random()*200)+50;
+        q=`25% dari ${a}`;
+        correctAnswer = (a*0.25).toString();
+    }
+
+    if(type==="akar"){
+        let a=[4,9,16,25,36][Math.floor(Math.random()*5)];
+        q=`√${a}`;
+        correctAnswer = Math.sqrt(a).toString();
+    }
+
+    if(type==="log"){
+        let a=[10,100,1000][Math.floor(Math.random()*3)];
+        q=`log10(${a})`;
+        correctAnswer = Math.log10(a).toString();
+    }
+
+    if(type==="campuran"){
+        let a=Math.floor(Math.random()*30)+10;
+        let b=Math.floor(Math.random()*10)+2;
+        q=`(${a} × ${b}) ÷ 2`;
+        correctAnswer = ((a*b)/2).toString();
+    }
+
+    if(type==="pecahan"){
+        let a=Math.floor(Math.random()*10)+1;
+        let b=Math.floor(Math.random()*10)+1;
+        q=`${a}/${b} dalam desimal`;
+        correctAnswer = (a/b).toFixed(3);
+    }
+
+    document.getElementById("gameQuestion").innerText=q;
+}
+
+function submitAnswer(){
+    let ans = document.getElementById("gameAnswer").value.trim();
+    let fb = document.getElementById("feedback");
+
+    if(ans === correctAnswer){
+        fb.innerText="Benar!";
+        fb.style.color="var(--green)";
+        score += 10;
+        if(score % 30 === 0) level++;
+    } else {
+        fb.innerText="Salah! Jawaban: "+correctAnswer;
+        fb.style.color="var(--red)";
+        score -= 5;
+        if(score<0) score=0;
+    }
+
+    document.getElementById("score").innerText=score;
+    document.getElementById("level").innerText=level;
+
+    clearInterval(timer);
+    setTimeout(()=>{
+        document.getElementById("gameAnswer").value="";
+        fb.innerText="";
+        newQuestion();
+    },800);
+}
+
+function startTimer(){
+    let bar = document.getElementById("timerBar");
+    timeLeft = 20;
+    bar.style.width="100%";
+
+    timer = setInterval(()=>{
+        timeLeft--;
+        bar.style.width = (timeLeft/20*100)+"%";
+
+        if(timeLeft<=0){
+            clearInterval(timer);
+            submitAnswer(); 
+        }
+    },1000);
+}
+
+</script>
+
+</body>
+</html>
